@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guess Multi - Game Room</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="container">
+    <div class="game-room" id="gameRoom">
+      <!-- Lobby -->
+      <div id="lobby" class="screen">
+        <h2>Game Room</h2>
+        <div class="room-code-display">
+          Room Code: <span id="displayCode" class="code"></span>
+          <button id="copyCode" class="btn-copy" title="Copy code">Copy</button>
+        </div>
+
+        <div class="players-list">
+          <h3>Players</h3>
+          <ul id="playerList"></ul>
+        </div>
+
+        <button id="startBtn" class="btn btn-primary hidden">Start Game</button>
+        <p id="waitingMsg" class="waiting hidden">Waiting for host to start...</p>
+
+        <div id="lobbyError" class="error hidden"></div>
+      </div>
+
+      <!-- Game -->
+      <div id="gameScreen" class="screen hidden">
+        <div class="game-header">
+          <div class="round-info">
+            Round <span id="currentRound">1</span> of 3
+          </div>
+          <div class="range-info">
+            Guess between <span id="rangeMin">1</span> and <span id="rangeMax">100</span>
+          </div>
+          <div class="timer" id="timer">2:00</div>
+        </div>
+
+        <div class="guess-section">
+          <input type="number" id="guessInput" placeholder="Enter your guess" min="1">
+          <button id="guessBtn" class="btn btn-primary">Guess</button>
+        </div>
+
+        <div id="guessResult" class="guess-result hidden"></div>
+
+        <div class="player-scores">
+          <h3>Players</h3>
+          <div id="gamePlayerList" class="score-grid"></div>
+        </div>
+
+        <div id="solvedNotification" class="solved-notification hidden"></div>
+      </div>
+
+      <!-- Round End -->
+      <div id="roundEndScreen" class="screen hidden">
+        <h2>Round <span id="endRoundNum">1</span> Complete!</h2>
+        <p class="number-reveal">The number was: <span id="revealNumber" class="big-number"></span></p>
+
+        <div class="round-results">
+          <h3>Standings</h3>
+          <div id="roundResults" class="results-list"></div>
+        </div>
+
+        <button id="nextRoundBtn" class="btn btn-primary hidden">Next Round</button>
+        <p id="roundEndWaiting" class="waiting hidden">Waiting for host...</p>
+      </div>
+
+      <!-- Game End -->
+      <div id="gameEndScreen" class="screen hidden">
+        <h2>Game Over!</h2>
+        <div id="winner" class="winner-section"></div>
+
+        <div class="final-results">
+          <h3>Final Standings</h3>
+          <div id="finalResults" class="results-list"></div>
+        </div>
+
+        <div class="round-history">
+          <h3>Round History</h3>
+          <div id="roundHistory"></div>
+        </div>
+
+        <button id="playAgainBtn" class="btn btn-primary hidden">Play Again</button>
+        <p id="gameEndWaiting" class="waiting hidden">Waiting for host...</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/client.js"></script>
+</body>
+</html>

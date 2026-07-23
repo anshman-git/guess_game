@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guess Multi - Number Guessing Game</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="container">
+    <div class="landing">
+      <h1>Guess Multi</h1>
+      <p class="subtitle">Multiplayer Number Guessing Game</p>
+
+      <div class="name-section">
+        <label for="playerName">Your Name</label>
+        <input type="text" id="playerName" placeholder="Enter your name" maxlength="20" required>
+      </div>
+
+      <div class="actions">
+        <button id="createBtn" class="btn btn-primary">Create Room</button>
+
+        <div class="divider"><span>or</span></div>
+
+        <div class="join-section">
+          <label for="roomCode">Join with Code</label>
+          <div class="join-row">
+            <input type="text" id="roomCode" placeholder="Enter 6-digit code" maxlength="6" style="text-transform:uppercase">
+            <button id="joinBtn" class="btn btn-secondary">Join</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="error" class="error hidden"></div>
+
+      <div class="rules">
+        <h3>How to Play</h3>
+        <ul>
+          <li>Create a room and share the code with friends</li>
+          <li>3 rounds with increasing number ranges (1-100, 1-1000, 1-10000)</li>
+          <li>2 minutes per round to guess the number</li>
+          <li>Fewer attempts + faster = more points</li>
+          <li>Highest score after 3 rounds wins!</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    const createBtn = document.getElementById('createBtn');
+    const joinBtn = document.getElementById('joinBtn');
+    const playerNameInput = document.getElementById('playerName');
+    const roomCodeInput = document.getElementById('roomCode');
+    const errorDiv = document.getElementById('error');
+
+    function showError(msg) {
+      errorDiv.textContent = msg;
+      errorDiv.classList.remove('hidden');
+    }
+
+    function hideError() {
+      errorDiv.classList.add('hidden');
+    }
+
+    createBtn.addEventListener('click', () => {
+      hideError();
+      const name = playerNameInput.value.trim();
+      if (!name) return showError('Please enter your name');
+
+      socket.emit('create-room', name, (response) => {
+        if (response.success) {
+          localStorage.setItem('playerName', name);
+          localStorage.setItem('roomCode', response.code);
+          localStorage.setItem('isHost', response.isHost);
+          window.location.href = 'game.html';
+        } else {
+          showError(response.error);
+        }
+      });
+    });
+
+    joinBtn.addEventListener('click', () => {
+      hideError();
+      const name = playerNameInput.value.trim();
+      const code = roomCodeInput.value.trim().toUpperCase();
+      if (!name) return showError('Please enter your name');
+      if (!code || code.length !== 6) return showError('Please enter a valid 6-digit code');
+
+      socket.emit('join-room', code, name, (response) => {
+        if (response.success) {
+          localStorage.setItem('playerName', name);
+          localStorage.setItem('roomCode', response.code);
+          localStorage.setItem('isHost', response.isHost);
+          window.location.href = 'game.html';
+        } else {
+          showError(response.error);
+        }
+      });
+    });
+
+    roomCodeInput.addEventListener('keyup', (e) => {
+      if (e.key === 'Enter') joinBtn.click();
+    });
+
+    playerNameInput.addEventListener('keyup', (e) => {
+      if (e.key === 'Enter') createBtn.click();
+    });
+
+    const savedName = localStorage.getItem('playerName');
+    if (savedName) playerNameInput.value = savedName;
+  </script>
+</body>
+</html>
